@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>正在加载中</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            background-color: #000;
+            color: white;
+            font-family: Arial, sans-serif;
+            text-align: center;
+            touch-action: none;
+            overflow: hidden;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+        }
+        #countdown {
+            font-size: 2rem;
+            margin: 20px 0;
+        }
+        #message {
+            font-size: 1.2rem;
+            max-width: 80%;
+            margin: 0 auto;
+        }
+        #overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.8);
+            z-index: 9999;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+        }
+        #fakeHomeButton {
+            width: 60px;
+            height: 60px;
+            background-color: #333;
+            border-radius: 50%;
+            position: fixed;
+            bottom: 20px;
+            z-index: 10000;
+        }
+        .loading-spinner {
+            width: 50px;
+            height: 50px;
+            border: 5px solid #f3f3f3;
+            border-top: 5px solid #3498db;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin-bottom: 20px;
+        }
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+    <div id="overlay">
+        <div class="loading-spinner"></div>
+        <h1>正在加载中</h1>
+        <div id="countdown">60</div>
+        <div id="message">请不要关闭页面，系统正在加载重要数据...</div>
+    </div>
+    
+    <!-- 假主页按钮 -->
+    <div id="fakeHomeButton"></div>
+    
+    <!-- 音频元素 - 更换为恐怖音乐 -->
+    <audio id="horrorAudio" loop>
+        <source src="https://assets.mixkit.co/sfx/preview/mixkit-horror-hit-1061.mp3" type="audio/mpeg">
+    </audio>
+
+    <script>
+        // 阻止所有触摸事件
+        document.addEventListener('touchstart', function(e) {
+            e.preventDefault();
+            e.stopPropagation();
+        }, { passive: false });
+        
+        document.addEventListener('touchmove', function(e) {
+            e.preventDefault();
+            e.stopPropagation();
+        }, { passive: false });
+        
+        document.addEventListener('touchend', function(e) {
+            e.preventDefault();
+            e.stopPropagation();
+        }, { passive: false });
+        
+        // 阻止右键菜单
+        document.addEventListener('contextmenu', function(e) {
+            e.preventDefault();
+        });
+        
+        // 尝试全屏
+        function requestFullscreen() {
+            const elem = document.documentElement;
+            if (elem.requestFullscreen) {
+                elem.requestFullscreen();
+            } else if (elem.webkitRequestFullscreen) { /* Safari */
+                elem.webkitRequestFullscreen();
+            } else if (elem.msRequestFullscreen) { /* IE11 */
+                elem.msRequestFullscreen();
+            }
+        }
+        
+        // 播放音频
+        const audio = document.getElementById('horrorAudio');
+        audio.volume = 1.0;
+        
+        // 用户交互后开始播放
+        document.addEventListener('click', function initAudio() {
+            audio.play().catch(e => console.log('自动播放被阻止:', e));
+            document.removeEventListener('click', initAudio);
+        });
+        
+        // 倒计时
+        let seconds = 60;
+        const countdownElement = document.getElementById('countdown');
+        
+        const timer = setInterval(function() {
+            seconds--;
+            countdownElement.textContent = seconds;
+            
+            if (seconds <= 0) {
+                clearInterval(timer);
+                document.getElementById('overlay').innerHTML = `
+                    <h1>加载完成！</h1>
+                    <p>哈哈，这只是个玩笑！</p>
+                    <button onclick="window.location.reload()" style="
+                        background: #4CAF50;
+                        border: none;
+                        color: white;
+                        padding: 15px 32px;
+                        text-align: center;
+                        text-decoration: none;
+                        display: inline-block;
+                        font-size: 16px;
+                        margin: 20px 2px;
+                        cursor: pointer;
+                        border-radius: 5px;
+                    ">返回</button>
+                `;
+                audio.pause();
+            }
+        }, 1000);
+        
+        // 尝试进入全屏模式
+        requestFullscreen();
+        
+        // 模拟主页按钮点击无效
+        document.getElementById('fakeHomeButton').addEventListener('click', function(e) {
+            e.preventDefault();
+            e.stopPropagation();
+            alert('系统正在加载中，请稍后再试！');
+        });
+    </script>
+</body>
+</html>
